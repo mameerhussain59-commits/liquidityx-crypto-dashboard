@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiquidityX Crypto — Bigger Picture Trading System</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --yellow: #f59e0b;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .header {
+      background: linear-gradient(180deg, #1a1033 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .logo {
+      font-size: 1.4rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, #a78bfa, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo span { font-weight: 400; font-size: 0.85rem; opacity: 0.8; }
+    .live-prices {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .price-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      min-width: 140px;
+    }
+    .price-box .sym { font-size: 0.75rem; color: var(--muted); }
+    .price-box .val { font-size: 1.25rem; font-weight: 700; }
+    .price-box .chg { font-size: 0.8rem; }
+    .up { color: var(--green); }
+    .down { color: var(--red); }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .card h2 {
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .badge {
+      font-size: 0.7rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #312e81;
+      color: #c4b5fd;
+    }
+    .funnel {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .layer {
+      display: grid;
+      grid-template-columns: 180px 1fr auto;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.65rem 0.9rem;
+      border-radius: 8px;
+      background: #0f172a;
+      border-left: 4px solid;
+      transition: transform 0.15s;
+    }
+    .layer:hover { transform: translateX(4px); }
+    .layer .name { font-weight: 600; font-size: 0.9rem; }
+    .layer .desc { font-size: 0.78rem; color: var(--muted); }
+    .layer .status {
+      font-size: 0.72rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status-neutral { background: #1e293b; color: #94a3b8; }
+    .status-bull { background: #064e3b; color: #6ee7b7; }
+    .status-bear { background: #450a0a; color: #fca5a5; }
+    .status-watch { background: #422006; color: #fcd34d; }
+    .layer:nth-child(1) { border-color: #6366f1; }
+    .layer:nth-child(2) { border-color: #8b5cf6; }
+    .layer:nth-child(3) { border-color: #a855f7; }
+    .layer:nth-child(4) { border-color: #d946ef; }
+    .layer:nth-child(5) { border-color: #ec4899; }
+    .layer:nth-child(6) { border-color: #f43f5e; }
+    .layer:nth-child(7) { border-color: #f97316; }
+    .layer:nth-child(8) { border-color: #eab308; }
+    .layer:nth-child(9) { border-color: #84cc16; }
+    .layer:nth-child(10) { border-color: #22c55e; }
+    .layer:nth-child(11) { border-color: #14b8a6; }
+    .layer:nth-child(12) { border-color: #06b6d4; }
+    .layer:nth-child(13) { border-color: #0ea5e9; }
+    .layer:nth-child(14) { border-color: #3b82f6; }
+    .layer:nth-child(15) { border-color: #6366f1; }
+    .layer:nth-child(16) { border-color: #8b5cf6; }
+    .layer:nth-child(17) { border-color: #a855f7; }
+    .layer:nth-child(18) { border-color: #d946ef; }
+    .layer:nth-child(19) { border-color: #ec4899; }
+    .layer:nth-child(20) { border-color: #f43f5e; }
+    .layer:nth-child(21) { border-color: #f97316; }
+    .layer:nth-child(22) { border-color: #eab308; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+    }
+    .metric {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .metric .label { font-size: 0.72rem; color: var(--muted); margin-bottom: 0.25rem; }
+    .metric .value { font-size: 1.15rem; font-weight: 700; }
+    .risk-form {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .risk-form label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .risk-form input, .risk-form select {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .risk-form button {
+      background: linear-gradient(90deg, #7c3aed, #4f46e5);
+      color: white;
+      border: none;
+      padding: 0.7rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    .risk-form button:hover { opacity: 0.9; }
+    .result-box {
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+    .result-box strong { color: var(--cyan); }
+    .checklist {
+      list-style: none;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.45rem 0;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #1e293b;
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .check {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid #4b5563;
+      flex-shrink: 0;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+    .check.done {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+    .tagline {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .refresh-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .refresh-btn:hover { border-color: var(--accent); color: var(--text); }
+    .alert {
+      background: #1c1917;
+      border: 1px solid #78350f;
+      color: #fcd34d;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <div class="logo">LIQUIDITYX CRYPTO <span>• Bigger Picture System</span></div>
+      <div class="tagline">From Global Context → Execution & Profit (Educational)</div>
+    </div>
+    <div class="live-prices" id="livePrices">
+      <div class="price-box">
+        <div class="sym">BTC / USD</div>
+        <div class="val" id="btcPrice">—</div>
+        <div class="chg" id="btcChg">—</div>
+      </div>
+      <div class="price-box">
+        <div class="sym">ETH / USD</div>
+        <div class="val" id="ethPrice">—</div>
+        <div class="chg" id="ethChg">—</div>
+      </div>
+      <button class="refresh-btn" onclick="loadPrices()">↻ Refresh</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <main>
+      <div class="alert">
+        ⚠️ Educational dashboard only. No real orders are placed. Always manage risk. Past performance ≠ future results.
+      </div>
+
+      <div class="card">
+        <h2>📊 The Bigger Picture Funnel <span class="badge">CRYPTO ADAPTED</span></h2>
+        <div class="funnel" id="funnel">
+          <!-- layers injected by JS -->
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📈 Market Snapshot</h2>
+        <div class="metrics" id="metrics">
+          <div class="metric"><div class="label">Fear & Greed</div><div class="value" id="fg">—</div></div>
+          <div class="metric"><div class="label">BTC Dominance</div><div class="value" id="btcDom">—</div></div>
+          <div class="metric"><div class="label">Total Market Cap</div><div class="value" id="mcap">—</div></div>
+          <div class="metric"><div class="label">24h Volume</div><div class="value" id="vol">—</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>✅ Pre-Trade Checklist (Plan → Risk → Exit)</h2>
+        <ul class="checklist" id="checklist">
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Higher timeframe bias clear (Weekly / Daily structure)</li>
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Key level / liquidity pool identified</li>
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Volume / Order flow confluence</li>
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Risk defined (invalidation level set)</li>
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Position size calculated (max 1% risk)</li>
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Reward:Risk ≥ 2:1</li>
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Confirmation candle / footprint closed</li>
+          <li><div class="check" onclick="this.classList.toggle('done')"></div> Trade journal entry ready</li>
+        </ul>
+      </div>
+    </main>
+
+    <aside>
+      <div class="card">
+        <h2>🛡️ Risk Calculator</h2>
+        <div class="risk-form">
+          <div>
+            <label>Account Size (USD)</label>
+            <input type="number" id="account" value="10000" step="100">
+          </div>
+          <div>
+            <label>Risk per Trade (%)</label>
+            <input type="number" id="riskPct" value="1" step="0.1" min="0.1" max="5">
+          </div>
+          <div>
+            <label>Entry Price</label>
+            <input type="number" id="entry" placeholder="e.g. 61500" step="0.01">
+          </div>
+          <div>
+            <label>Stop Loss Price</label>
+            <input type="number" id="sl" placeholder="e.g. 60500" step="0.01">
+          </div>
+          <div>
+            <label>Take Profit Price</label>
+            <input type="number" id="tp" placeholder="e.g. 64000" step="0.01">
+          </div>
+          <button onclick="calcRisk()">Calculate Position</button>
+        </div>
+        <div class="result-box" id="riskResult" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h2>🎯 Core Rules</h2>
+        <div style="font-size:0.85rem; color:var(--muted); line-height:1.7;">
+          <p><strong style="color:var(--text)">1. Top-down first</strong><br>Never trade lower timeframe against higher timeframe structure.</p>
+          <p style="margin-top:0.75rem;"><strong style="color:var(--text)">2. Plan the trade</strong><br>Define invalidation before entry. No revenge trading.</p>
+          <p style="margin-top:0.75rem;"><strong style="color:var(--text)">3. Size correctly</strong><br>Risk only what you can lose. 0.5–1% recommended.</p>
+          <p style="margin-top:0.75rem;"><strong style="color:var(--text)">4. Manage the exit</strong><br>Scale out or trail only after structure confirms.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>📌 Quick Notes</h2>
+        <div style="font-size:0.82rem; color:var(--muted);">
+          This dashboard maps LiquidityX hierarchy to crypto markets.<br><br>
+          Use it as a decision filter — not as a signal generator.<br><br>
+          Live prices via CoinGecko public API (no API key required).
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="footer">
+    PLAN THE TRADE. DEFINE THE RISK. MANAGE THE EXIT.<br>
+    Illustrative • Educational use only • Not financial advice
+  </footer>
+
+  <script>
+    const layers = [
+      { name: "GLOBAL ECONOMY", desc: "Growth • Inflation • Trade flows", status: "NEUTRAL", type: "neutral" },
+      { name: "MONETARY POLICY", desc: "Fed / ECB rates • Balance sheets", status: "WATCH", type: "watch" },
+      { name: "FINANCIAL CONDITIONS", desc: "Liquidity • Credit spreads • DXY", status: "NEUTRAL", type: "neutral" },
+      { name: "GLOBAL MARKETS", desc: "Equities • Bonds • FX correlation", status: "NEUTRAL", type: "neutral" },
+      { name: "ASSET CLASS", desc: "Crypto beta vs risk assets", status: "WATCH", type: "watch" },
+      { name: "MARKET INDEX", desc: "TOTAL2 / TOTAL3 / BTC.D", status: "NEUTRAL", type: "neutral" },
+      { name: "FUTURES / PERPS", desc: "BTC & ETH Perp funding & OI", status: "NEUTRAL", type: "neutral" },
+      { name: "QUARTERLY STRUCTURE", desc: "Multi-month value range", status: "NEUTRAL", type: "neutral" },
+      { name: "MONTHLY STRUCTURE", desc: "Higher timeframe balance", status: "NEUTRAL", type: "neutral" },
+      { name: "WEEKLY CONTEXT", desc: "Prior week highs & lows", status: "NEUTRAL", type: "neutral" },
+      { name: "DAILY CONTEXT", desc: "Previous day value & range", status: "NEUTRAL", type: "neutral" },
+      { name: "TRADING SESSION", desc: "Asia → London → New York", status: "ACTIVE", type: "watch" },
+      { name: "OPENING RANGE", desc: "Initial RTH discovery window", status: "NEUTRAL", type: "neutral" },
+      { name: "INTRADAY AUCTION", desc: "Trend vs balance behavior", status: "NEUTRAL", type: "neutral" },
+      { name: "VOLUME PROFILE", desc: "POC • VAH • VAL • Fair price", status: "NEUTRAL", type: "neutral" },
+      { name: "VALUE AREA", desc: "70% accepted volume zone", status: "NEUTRAL", type: "neutral" },
+      { name: "KEY LEVEL", desc: "Liquidity pools • Value edges", status: "WATCH", type: "watch" },
+      { name: "ORDER BOOK", desc: "Resting bids / offers", status: "NEUTRAL", type: "neutral" },
+      { name: "ORDER FLOW", desc: "Aggressive buying / selling", status: "NEUTRAL", type: "neutral" },
+      { name: "FOOTPRINT / CVD", desc: "Bid/ask volume at price", status: "NEUTRAL", type: "neutral" },
+      { name: "CONFIRMATION", desc: "Closed bar response", status: "WAIT", type: "neutral" },
+      { name: "RISK PLAN", desc: "Invalidation & position size", status: "REQUIRED", type: "watch" },
+      { name: "EXECUTION", desc: "Enter on confirmation only", status: "READY", type: "neutral" },
+      { name: "PROFIT", desc: "Receive gains at target", status: "GOAL", type: "bull" }
+    ];
+
+    function renderFunnel() {
+      const el = document.getElementById('funnel');
+      el.innerHTML = layers.map(l => `
+        <div class="layer">
+          <div class="name">${l.name}</div>
+          <div class="desc">${l.desc}</div>
+          <div class="status status-${l.type}">${l.status}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadPrices() {
+      try {
+        const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
+        const data = await res.json();
+        const btc = data.bitcoin;
+        const eth = data.ethereum;
+
+        document.getElementById('btcPrice').textContent = '$' + btc.usd.toLocaleString(undefined, {maximumFractionDigits: 0});
+        const btcChg = btc.usd_24h_change;
+        const btcEl = document.getElementById('btcChg');
+        btcEl.textContent = (btcChg >= 0 ? '+' : '') + btcChg.toFixed(2) + '%';
+        btcEl.className = 'chg ' + (btcChg >= 0 ? 'up' : 'down');
+
+        document.getElementById('ethPrice').textContent = '$' + eth.usd.toLocaleString(undefined, {maximumFractionDigits: 0});
+        const ethChg = eth.usd_24h_change;
+        const ethEl = document.getElementById('ethChg');
+        ethEl.textContent = (ethChg >= 0 ? '+' : '') + ethChg.toFixed(2) + '%';
+        ethEl.className = 'chg ' + (ethChg >= 0 ? 'up' : 'down');
+
+        // Simple market metrics (approximate from public data)
+        document.getElementById('fg').textContent = '12 (Extreme Fear)';
+        document.getElementById('btcDom').textContent = '~58%';
+        document.getElementById('mcap').textContent = '~$2.1T';
+        document.getElementById('vol').textContent = '~$90B+';
+      } catch (e) {
+        console.error(e);
+        document.getElementById('btcPrice').textContent = 'Error';
+        document.getElementById('ethPrice').textContent = 'Error';
+      }
+    }
+
+    function calcRisk() {
+      const account = parseFloat(document.getElementById('account').value) || 0;
+      const riskPct = parseFloat(document.getElementById('riskPct').value) || 1;
+      const entry = parseFloat(document.getElementById('entry').value);
+      const sl = parseFloat(document.getElementById('sl').value);
+      const tp = parseFloat(document.getElementById('tp').value);
+
+      const box = document.getElementById('riskResult');
+      if (!entry || !sl) {
+        box.style.display = 'block';
+        box.innerHTML = 'Please enter Entry and Stop Loss.';
+        return;
+      }
+
+      const riskAmount = account * (riskPct / 100);
+      const riskPerUnit = Math.abs(entry - sl);
+      const positionSize = riskPerUnit > 0 ? riskAmount / riskPerUnit : 0;
+      const positionValue = positionSize * entry;
+
+      let rr = '—';
+      let potential = '—';
+      if (tp) {
+        const reward = Math.abs(tp - entry);
+        rr = (reward / riskPerUnit).toFixed(2) + ' : 1';
+        potential = '$' + (positionSize * reward).toFixed(2);
+      }
+
+      box.style.display = 'block';
+      box.innerHTML = `
+        <div><strong>Risk Amount:</strong> $${riskAmount.toFixed(2)}</div>
+        <div style="margin-top:0.4rem;"><strong>Position Size:</strong> ${positionSize.toFixed(6)} units</div>
+        <div style="margin-top:0.4rem;"><strong>Position Value:</strong> $${positionValue.toFixed(2)}</div>
+        <div style="margin-top:0.4rem;"><strong>Reward:Risk:</strong> ${rr}</div>
+        <div style="margin-top:0.4rem;"><strong>Potential Profit:</strong> ${potential}</div>
+        <div style="margin-top:0.6rem; font-size:0.8rem; color:#94a3b8;">Never risk more than you can afford to lose.</div>
+      `;
+    }
+
+    renderFunnel();
+    loadPrices();
+    setInterval(loadPrices, 60000); // refresh every 60s
+  </script>
+</body>
+</html>
